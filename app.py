@@ -12,6 +12,52 @@ st.set_page_config(
 )
 
 # =========================================================
+# PASSWORD PROTECTION
+# =========================================================
+
+import hmac
+
+if "authenticated" not in st.session_state:
+    st.session_state.authenticated = False
+
+try:
+    SITE_PASSWORD = st.secrets["site_password"]
+except Exception:
+    st.error(
+        "Website password is not configured yet. "
+        "Please configure it in Streamlit Secrets."
+    )
+    st.stop()
+
+if not st.session_state.authenticated:
+
+    st.title("🇨🇦 VoteWise Canada")
+    st.subheader("Private Website Access")
+    st.write("Enter the shared password to access the website.")
+    st.write("Entrez le mot de passe pour accéder au site.")
+
+    with st.form("password_form"):
+        entered_password = st.text_input(
+            "Website password / Mot de passe",
+            type="password"
+        )
+
+        submitted = st.form_submit_button("Enter / Entrer")
+
+    if submitted:
+        if hmac.compare_digest(
+            entered_password,
+            str(SITE_PASSWORD)
+        ):
+            st.session_state.authenticated = True
+            st.rerun()
+        else:
+            st.error("Incorrect password / Mot de passe incorrect.")
+
+    st.stop()
+
+
+# =========================================================
 # DESIGN
 # =========================================================
 
